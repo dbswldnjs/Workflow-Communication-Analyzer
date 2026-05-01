@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlowLog Widget</title>
+  <link rel="stylesheet" href="css/widget.css">
+</head>
+<body>
+  <div class="widget" id="widget">
+
+    <!-- Collapsed pill (default state) -->
+    <div class="pill" id="pill">
+      <div class="pill-left">
+        <div class="mode-dot" id="modeDot"></div>
+        <span class="timer-display" id="timerDisplay">00:00</span>
+      </div>
+      <div class="pill-right">
+        <span class="mode-label" id="modeLabel">Work</span>
+      </div>
+    </div>
+
+    <!-- Expanded controls (hover state) -->
+    <div class="controls" id="controls">
+      <div class="controls-top">
+        <div class="task-row">
+          <input
+            class="task-input"
+            id="taskInput"
+            type="text"
+            placeholder="What are you working on?"
+            maxlength="40"
+          />
+        </div>
+      </div>
+
+      <div class="controls-mid">
+        <div class="timer-large" id="timerLarge">00:00:00</div>
+        <div class="stt-status" id="sttStatus" style="display:none">
+          <span class="stt-dot"></span>
+          <span id="sttStatusText">Listening…</span>
+        </div>
+      </div>
+
+      <div class="controls-bottom">
+        <div class="mode-toggle" id="modeToggle">
+          <button class="mode-btn active" data-mode="work" onclick="setMode('work')">
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><circle cx="5.5" cy="5.5" r="4.5" stroke="currentColor" stroke-width="1.2"/></svg>
+            Work
+          </button>
+          <button class="mode-btn" data-mode="conversation" onclick="setMode('conversation')">
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1.5 2h8v5.5H6L3.5 9.5V7.5H1.5V2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+            Convo
+          </button>
+        </div>
+
+        <div class="action-btns">
+          <button class="action-btn action-btn--start" id="startBtn" onclick="toggleTimer()">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" id="startIcon"><polygon points="3,2 8,5 3,8" fill="currentColor"/></svg>
+            <span id="startLabel">Start</span>
+          </button>
+          <button class="action-btn action-btn--stop" id="stopBtn" onclick="stopTimer()" disabled>
+            <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Transcript preview (conversation mode) -->
+      <div class="transcript-preview" id="transcriptPreview" style="display:none">
+        <div class="transcript-label">Live Transcript</div>
+        <div class="transcript-text" id="transcriptText">Waiting for speech…</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/stt.js"></script>
+  <script src="js/widget.js"></script>
+</body>
+</html>
