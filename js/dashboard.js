@@ -153,15 +153,25 @@ function renderSessions(sessions) {
   }
 
   list.innerHTML = sessions.map(s => {
-    const time = new Date(s.startTime).toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' });
+    const d = new Date(s.startTime);
+    const dateStr = `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}/${d.getFullYear()}`;
     const label = s.label || (s.type === 'conversation' ? 'Conversation' : 'Untitled Work');
-    return `<div class="session-item" onclick="openSession('${s.id}')">
-      <div class="session-type-badge ${s.type}"></div>
+    const icon = s.type === 'conversation' ? '💬' : '⏱';
+    const typeLabel = s.type === 'conversation' ? 'Conversation' : 'Work';
+    return `<div class="session-item">
+      <div class="session-thumb ${s.type}">${icon}</div>
       <div class="session-info">
         <div class="session-name">${escHtml(label)}</div>
-        <div class="session-meta">${time} · ${s.type === 'conversation' ? 'Conversation' : 'Work'}</div>
+        <div class="session-meta">${dateStr} · ${formatDuration(s.duration)}</div>
       </div>
-      <div class="session-duration">${formatDuration(s.duration)}</div>
+      <div class="session-right">
+        <div class="session-dots"><span></span><span></span><span></span></div>
+        <button class="session-arrow-btn" onclick="openSession('${s.id}')" title="View details">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M3 11L11 3M11 3H6M11 3v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
     </div>`;
   }).join('');
 }
