@@ -3,152 +3,141 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FlowLog — Productivity Dashboard</title>
+  <title>FlowLog</title>
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body>
-  <div class="app">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="logo">
-        <div class="logo-mark">F</div>
-        <span class="logo-text">FlowLog</span>
+  <!-- ── Top bar ─────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">F</div>
+      <span class="brand-name">FlowLog</span>
+    </div>
+    <div class="topbar-actions">
+      <div class="status-pill" id="widgetStatus">
+        <span class="status-dot"></span>
+        <span class="status-text">Widget offline</span>
       </div>
-      <nav class="nav">
-        <a href="#" class="nav-item active" data-section="today">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/></svg>
-          Today
-        </a>
-        <a href="#" class="nav-item" data-section="week">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 1v2M10 1v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-          This Week
-        </a>
-        <a href="#" class="nav-item" data-section="reports">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10.5L5 7l2.5 2.5L11 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Reports
-        </a>
-        <a href="#" class="nav-item" data-section="archive">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4.5h10M3 4.5v7h8v-7M5.5 7h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-          Archive
-        </a>
-      </nav>
-      <div class="sidebar-footer">
-        <div class="sidebar-status" id="widgetStatus">
-          <span class="status-dot"></span>
-          <span class="status-text">Widget offline</span>
-        </div>
-        <button class="launch-btn" onclick="openWidget()">
-          Launch Widget
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 8L8 2M8 2H4M8 2v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <button class="btn btn-ghost" id="sampleBtn">Load Sample</button>
+      <button class="btn btn-primary" id="widgetBtn">
+        Launch Widget
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path d="M2 8L8 2M8 2H4M8 2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── View 1: Carousel ────────────────────── -->
+  <section class="view view-carousel" id="carouselView">
+
+    <!-- Hover preview (top-left) -->
+    <div class="hover-card" id="hoverCard">
+      <div class="hover-thumb" id="hoverThumb"></div>
+      <div class="hover-label" id="hoverLabel">—</div>
+    </div>
+
+    <!-- Top-right indicator -->
+    <div class="indicator">
+      <span class="ind-dot ind-dot--active"></span> Scroll
+      <span class="ind-sep"></span>
+      <span class="ind-dot"></span> Auto
+    </div>
+
+    <!-- 3D ring -->
+    <div class="stage" id="stage">
+      <div class="ring" id="ring"></div>
+    </div>
+
+    <!-- Empty state overlay -->
+    <div class="empty-overlay" id="emptyOverlay" style="display:none">
+      <div class="empty-title">No records yet</div>
+      <div class="empty-sub">Launch the widget to start tracking, or load sample data to explore.</div>
+      <div class="empty-actions">
+        <button class="btn btn-primary" onclick="loadSampleData()">Load Sample Data</button>
+        <button class="btn btn-ghost" onclick="openWidget()">Launch Widget</button>
+      </div>
+    </div>
+
+    <!-- Bottom-left big "Scroll" hint -->
+    <div class="hint" id="hint">Scroll</div>
+
+    <!-- Footer -->
+    <div class="carousel-foot">
+      <span id="dayCount">0 days</span>
+    </div>
+  </section>
+
+  <!-- ── View 2: Day Detail ──────────────────── -->
+  <section class="view view-day" id="dayView">
+    <div class="day-inner">
+
+      <div class="day-top">
+        <button class="back-btn" id="backBtn">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Back
         </button>
-        <button class="sample-btn" onclick="loadSampleData()">Load Sample Data</button>
+        <div class="legend-row" id="legendRow">
+          <span class="leg-item"><span class="leg-dot leg-dot--work"></span>work</span>
+          <span class="leg-item"><span class="leg-dot leg-dot--conv"></span>conversation</span>
+        </div>
       </div>
-    </aside>
 
-    <!-- Main Content -->
-    <main class="main">
-      <header class="top-bar">
-        <div class="top-bar-left">
-          <h1 class="page-title" id="pageTitle">Today</h1>
-          <span class="page-date" id="pageDate"></span>
-        </div>
-        <div class="top-bar-right">
-          <div class="live-indicator" id="liveIndicator" style="display:none">
-            <span class="live-dot"></span> Live
-          </div>
-          <button class="refresh-btn" onclick="refreshDashboard()">
-            <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M11 6.5A4.5 4.5 0 1 1 6.5 2M6.5 2L9 4.5M6.5 2L4 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Refresh
-          </button>
-        </div>
-      </header>
+      <div class="day-header">
+        <div class="day-title" id="dayTitle">—</div>
+        <div class="day-sub" id="daySub"></div>
+      </div>
 
-      <!-- Stats Cards -->
-      <section class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">Total Time Today</div>
-          <div class="stat-value" id="statTotalTime">0h 00m</div>
-          <div class="stat-sub" id="statTotalSub">No sessions recorded</div>
+      <!-- KPI strip -->
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Total Time</div>
+          <div class="kpi-value" id="kpiTotal">0h 00m</div>
+          <div class="kpi-sub" id="kpiTotalSub">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Work Sessions</div>
-          <div class="stat-value" id="statWorkSessions">0</div>
-          <div class="stat-sub" id="statWorkSub">—</div>
+        <div class="kpi">
+          <div class="kpi-label">Work Sessions</div>
+          <div class="kpi-value" id="kpiWork">0</div>
+          <div class="kpi-sub" id="kpiWorkSub">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Conversations</div>
-          <div class="stat-value" id="statConvSessions">0</div>
-          <div class="stat-sub" id="statConvSub">—</div>
+        <div class="kpi">
+          <div class="kpi-label">Conversations</div>
+          <div class="kpi-value" id="kpiConv">0</div>
+          <div class="kpi-sub" id="kpiConvSub">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Top Task</div>
-          <div class="stat-value stat-value--sm" id="statTopTask">—</div>
-          <div class="stat-sub" id="statTopSub">—</div>
+        <div class="kpi">
+          <div class="kpi-label">Top Focus</div>
+          <div class="kpi-value kpi-value--sm" id="kpiTop">—</div>
+          <div class="kpi-sub" id="kpiTopSub">—</div>
         </div>
-      </section>
+      </div>
 
-      <!-- Charts Row -->
-      <section class="charts-row">
-        <div class="chart-card chart-card--donut">
-          <div class="card-header">
-            <span class="card-title">Time Breakdown</span>
-            <span class="card-sub" id="donutDateLabel">Today</span>
+      <!-- Timeline panel (image 3 style) -->
+      <div class="timeline-card">
+        <div class="timeline-stage" id="timelineStage">
+          <div class="tl-grid" id="tlGrid"></div>
+          <div class="tl-row" data-type="conversation">
+            <div class="tl-row-label">conversation</div>
+            <div class="tl-row-track" id="convTrack"></div>
           </div>
-          <div class="donut-wrap">
-            <canvas id="donutChart" width="160" height="160"></canvas>
-            <div class="donut-center">
-              <div class="donut-total" id="donutTotal">0h</div>
-              <div class="donut-label">total</div>
-            </div>
-          </div>
-          <div class="legend" id="donutLegend"></div>
-        </div>
-
-        <div class="chart-card chart-card--bar">
-          <div class="card-header">
-            <span class="card-title">Weekly Overview</span>
-            <div class="chart-toggle">
-              <button class="chart-toggle-btn active" data-type="work">Work</button>
-              <button class="chart-toggle-btn" data-type="conversation">Conv</button>
-            </div>
-          </div>
-          <canvas id="barChart" width="400" height="160"></canvas>
-        </div>
-      </section>
-
-      <!-- Sessions & Reports Row -->
-      <section class="bottom-row">
-        <div class="sessions-card">
-          <div class="card-header">
-            <span class="card-title">Recent Sessions</span>
-            <button class="clear-btn" onclick="clearTodaySessions()">Clear today</button>
-          </div>
-          <div class="sessions-list" id="sessionsList">
-            <div class="empty-state">
-              <div class="empty-icon">◌</div>
-              <p>No sessions yet. Launch the widget to start tracking.</p>
-            </div>
+          <div class="tl-row" data-type="work">
+            <div class="tl-row-label">work</div>
+            <div class="tl-row-track" id="workTrack"></div>
           </div>
         </div>
-
-        <div class="report-card">
-          <div class="card-header">
-            <span class="card-title">Speech Analysis</span>
-            <span class="card-badge" id="reportBadge" style="display:none">Latest</span>
-          </div>
-          <div id="reportContent">
-            <div class="empty-state">
-              <div class="empty-icon">◌</div>
-              <p>No conversation recorded yet. Switch widget to Conversation mode to begin.</p>
-            </div>
-          </div>
+        <div class="tl-axis" id="tlAxis"></div>
+        <div class="tl-foot">
+          <span>▶ Click an item for details</span>
         </div>
-      </section>
-    </main>
-  </div>
+      </div>
 
-  <!-- Session Detail Modal -->
+    </div>
+  </section>
+
+  <!-- ── Session Modal ───────────────────────── -->
   <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -160,7 +149,7 @@
   </div>
 
   <script src="js/storage.js"></script>
-  <script src="js/charts.js"></script>
+  <script src="js/stt.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>

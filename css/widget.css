@@ -33,7 +33,12 @@ body {
   flex-direction: column;
   align-items: stretch;
   gap: 0;
+  opacity: 0.45;
+  transition: opacity 0.35s ease;
 }
+.widget:hover { opacity: 1; }
+.widget.is-running { opacity: 0.85; }
+.widget.is-running:hover { opacity: 1; }
 
 /* ─── Pill (collapsed) ───────────────────────── */
 .pill {

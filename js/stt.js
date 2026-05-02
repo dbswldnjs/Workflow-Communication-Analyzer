@@ -88,9 +88,57 @@ const Analysis = {
       keywords: this.extractKeywords(words),
       speakerRatios: this.calcSpeakerRatios(transcript),
       actionItems: this.extractActionItems(transcript),
+      logic: this.assessLogic(transcript),
       wordCount: words.length,
       turnCount: transcript.length,
     };
+  },
+
+  assessLogic(transcript) {
+    const pros = [], cons = [];
+    if (!transcript.length) return { pros, cons };
+
+    const text = transcript.map(t => t.text).join(' ');
+    const yourTurns = transcript.filter(t => t.speaker === 'You');
+    const yourText = yourTurns.map(t => t.text).join(' ');
+    const ratios = this.calcSpeakerRatios(transcript);
+    const yourRatio = ratios['You'] || 0;
+
+    // Sentence length variance (rhythm)
+    const sentLens = yourText.split(/[.!?。]/).filter(s => s.trim()).map(s => s.trim().length);
+    const avgLen = sentLens.length ? sentLens.reduce((a,b)=>a+b,0) / sentLens.length : 0;
+
+    // Connectives (logical flow markers)
+    const connectivesRe = /(따라서|그래서|그러므로|즉|특히|예를\s들어|첫째|둘째|먼저|다음으로|마지막|최종적으로|결론적으로)/g;
+    const connectiveHits = (yourText.match(connectivesRe) || []).length;
+
+    // Filler words / hedges
+    const fillerRe = /(아이|어움|뭐야|그런가|사실|좌른|말하자면|그건|아니|되게|일단)/g;
+    const fillerHits = (yourText.match(fillerRe) || []).length;
+
+    // Questions asked vs answered
+    const questions = (text.match(/[?？]|어떻게|왜|무엇|언제|어디|하나요|가요/g) || []).length;
+
+    // ── Pros ──
+    if (connectiveHits >= 2) pros.push(`논리 연결어 사용 ${connectiveHits}회 — 명확한 전개 구조`);
+    if (yourRatio >= 35 && yourRatio <= 65) pros.push(`발화 비율 ${yourRatio}% — 균형 있는 상호작용`);
+    if (questions >= Math.max(2, transcript.length * 0.15)) pros.push(`질문 ${questions}건 — 적극적인 확인 및 경청`);
+    if (avgLen >= 25 && avgLen <= 80) pros.push(`평균 문장 ${Math.round(avgLen)}자 — 적절한 호흡/리듬`);
+    if (transcript.length >= 8 && fillerHits / Math.max(yourTurns.length,1) < 0.3) pros.push(`필러워드 적음 — 자신감 있는 전달`);
+
+    // ── Cons ──
+    if (yourRatio > 70) cons.push(`발화 비율 ${yourRatio}% — 상대방 말할 틈 부족`);
+    if (yourRatio < 25 && yourTurns.length > 0) cons.push(`발화 비율 ${yourRatio}% — 주도적 참여 적음`);
+    if (connectiveHits === 0 && yourTurns.length >= 4) cons.push('논리 연결어 부재 — 주장의 흐름 불명확');
+    if (fillerHits / Math.max(yourTurns.length,1) >= 0.4) cons.push(`필러워드 ${fillerHits}회 — 핵심 전달력 저하`);
+    if (avgLen > 120) cons.push(`평균 ${Math.round(avgLen)}자의 긴 문장 — 요점 축약 필요`);
+    if (avgLen < 12 && yourTurns.length >= 4) cons.push(`평균 ${Math.round(avgLen)}자로 짧은 발화 — 근거/설명 보강 필요`);
+    if (questions === 0 && transcript.length >= 8) cons.push('질문 없음 — 상대방 의도 파악 기회 부족');
+
+    if (!pros.length) pros.push('특이 항목 없음 — 더 긴 대화 샘플 필요');
+    if (!cons.length) cons.push('주요 개선점 감지되지 않음');
+
+    return { pros: pros.slice(0,4), cons: cons.slice(0,4) };
   },
 
   generateSummary(transcript, label) {

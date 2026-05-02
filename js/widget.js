@@ -80,6 +80,7 @@ function startTimer() {
   isPaused = false;
   currentTranscript = [];
 
+  document.querySelector('.widget').classList.add('is-running');
   modeDot.classList.add('running');
   startLabel.textContent = 'Pause';
   startIcon.innerHTML = `<rect x="2" y="2" width="2.5" height="6" rx="0.5" fill="currentColor"/><rect x="5.5" y="2" width="2.5" height="6" rx="0.5" fill="currentColor"/>`;
@@ -126,6 +127,7 @@ function stopTimer() {
 
   isRunning = false;
   isPaused = false;
+  document.querySelector('.widget').classList.remove('is-running');
   modeDot.classList.remove('running');
   startLabel.textContent = 'Start';
   startIcon.innerHTML = `<polygon points="3,2 8,5 3,8" fill="currentColor"/>`;
